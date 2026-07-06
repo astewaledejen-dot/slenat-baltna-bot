@@ -1,12 +1,26 @@
 import telebot
+from flask import Flask
+from threading import Thread
 
-# 1. ቶከንህን እዚህ አስገባ (በጥቅስ ምልክቶች "" ውስጥ መሆኑን አትዘንጋ)
+# --- ዌብ ሰርቨር ክፍል (Render እንዲረካ) ---
+app = Flask('')
+
+@app.route('/')
+def home():
+    return "Bot is running!"
+
+def run():
+    app.run(host='0.0.0.0', port=8080)
+
+# --- የቦት ክፍል ---
+# 1. ቶከንህን እዚህ አስገባ (በጥቅስ ምልክቶች "" ውስጥ)
 BOT_TOKEN = "8876430254:AAHxv9fjiWCCNIhA9LYmUhnrDA5gjXctUXw" 
-bot = telebot.TeleBot(BOT_TOKEN)
-
-# 2. ከ @GetIDs Bot ያገኘኸውን የራስህን የግል የቴሌግራም ID እዚህ አስገባ (በቁጥር ብቻ)
+# 2. የራስህን ID እዚህ አስገባ
 MY_PRIVATE_ID = 7658848199 
 
+bot = telebot.TeleBot(BOT_TOKEN)
+
+# --- የቦት ተግባራት (Handlers) ---
 @bot.message_handler(commands=['start'])
 def send_welcome(message):
     bot.reply_to(message, "እንኳን ወደ ስለናት ባልትና በሰላም መጡ! ትዕዛዝ ለመጀመር /order ይጫኑ።")
@@ -28,25 +42,22 @@ def process_phone_step(message, name):
 
 def process_product_step(message, name, phone):
     product = message.text
-    
-    # መረጃው ተሰብስቦ ለአንተ የሚላከው ቅርጽ ይሄ ነው
     summary = (
         "🔔 **አዲስ ትዕዛዝ መጥቷል!**\n\n"
         f"👤 ስም፦ {name}\n"
         f"📞 ስልክ፦ {phone}\n"
         f"🌾 ትዕዛዝ፦ {product}"
     )
-    
     try:
-        # ይህ መስመር ትዕዛዙን በቀጥታ ወደ አንተ የግል ቻት ይልካል
         bot.send_message(MY_PRIVATE_ID, summary)
-        
-        # ለደንበኛው የማረጋገጫ መልእክት ይልካል
         bot.reply_to(message, "ትዕዛዝዎ በተሳካ ሁኔታ ተልኳል፣ እናመሰግናለን!")
     except Exception as e:
-        print(f"Error: {e}")
-        bot.reply_to(message, "ይቅርታ፣ ትዕዛዝ መላክ አልተቻለም። እባክዎ እንደገና ይሞክሩ።")
+        bot.reply_to(message, "ይቅርታ፣ ትዕዛዝ መላክ አልተቻለም።")
 
-print("ስለናት ባልትና ቦት ስራ ጀምሯል! ትዕዛዝ ለመቀበል ዝግጁ ነው...")
-# ይህ ቦቱ ሳይቋረጥ ሁልጊዜ መልእክት እንዲጠብቅ ያደርገዋል
-bot.infinity_polling()
+# --- ማስጀመሪያ ---
+if __name__ == '__main__':
+    # ዌብ ሰርቨሩን ከጀርባ አስጀምረው
+    t = Thread(target=run)
+    t.start()
+    # ቦቱን አስጀምረው
+    bot.infinity_polling()
