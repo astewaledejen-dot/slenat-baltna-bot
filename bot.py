@@ -1,3 +1,4 @@
+import os
 import telebot
 from flask import Flask
 from threading import Thread
@@ -13,8 +14,9 @@ def run():
     app.run(host='0.0.0.0', port=8080)
 
 # --- የቦት ክፍል ---
-# 1. ቶከንህን እዚህ አስገባ (በጥቅስ ምልክቶች "" ውስጥ)
-BOT_TOKEN = "8876430254:AAHxv9fjiWCCNIhA9LYmUhnrDA5gjXctUXw" 
+# 1. ቶከኑን ከ Render Environment ይወስዳል (ምንም አይነት የጥቅስ ምልክት አያስፈልገውም)
+BOT_TOKEN = os.environ.get('BOT_TOKEN') 
+
 # 2. የራስህን ID እዚህ አስገባ
 MY_PRIVATE_ID = 7658848199 
 
